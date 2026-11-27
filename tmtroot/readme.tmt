@@ -1,0 +1,23 @@
+::id(doc-readme)
+::export(
+  type: commonmark
+  path: "README.md"
+)
+::meta(
+  lang: en
+)
+
+$macro.generated_by(self::path)
+
+=[ Tomet Audit ]
+
+Policy and convention auditor for Tomet repositories.
+
+==[ Building and Testing ]
+
+```bash
+`` just build
+`` just test
+`` just clippy
+`` just docs-check
+```
