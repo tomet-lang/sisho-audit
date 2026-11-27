@@ -2,7 +2,7 @@
 
 =[ Writ: workspace root ]
 
-Rules the tomet-audit repository obeys.
+Rules the sisho-audit repository obeys.
 
 Only the author edits this file. An agent that finds a rule in its way
 proposes an edit here and stops. It does not work around the rule, and it
@@ -15,7 +15,7 @@ does not relax the rule to fit the change it wanted to make.
 
   layers: (
     1: ("app")
-    0: ("crates/tomet-audit-core")
+    0: ("crates/sisho-audit-core")
   )
 }
 

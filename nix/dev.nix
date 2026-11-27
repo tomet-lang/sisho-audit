@@ -39,6 +39,6 @@ mkShell {
   ];
 
   shellHook = ''
-    echo "🦀📚 Rust Tomet (tomet-audit)"
+    echo "🦀📚 Rust Tomet (sisho-audit)"
   '';
 }

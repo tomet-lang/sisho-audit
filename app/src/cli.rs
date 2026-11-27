@@ -1,23 +1,27 @@
-//! Command-line interface definition for `tomet-audit`.
+//! Command-line interface definition for `sisho-audit`.
 
 use std::path::PathBuf;
 
 use clap::{Args, Parser, Subcommand};
 
-/// Top-level CLI arguments for `tomet-audit`.
+/// Top-level CLI arguments for `sisho-audit`.
 #[derive(Debug, Parser)]
 #[command(
-    name = "tomet-audit",
+    name = "sisho-audit",
     version,
     about = "Audit Tomet repositories and versioned artifacts"
 )]
 pub struct Cli {
+    /// Emit Sisho extension metadata as JSON and exit.
+    #[arg(long = "sisho-extension-info", hide = true)]
+    pub sisho_extension_info: bool,
+
     /// Subcommand to execute.
     #[command(subcommand)]
-    pub command: Command,
+    pub command: Option<Command>,
 }
 
-/// Supported `tomet-audit` subcommands.
+/// Supported `sisho-audit` subcommands.
 #[derive(Debug, Subcommand)]
 pub enum Command {
     /// Audit a Tomet repository or directory against immutability, header, and SemVer rules.

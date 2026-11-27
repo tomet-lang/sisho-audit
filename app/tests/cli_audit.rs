@@ -1,4 +1,4 @@
-//! Integration tests for the `tomet-audit` CLI binary.
+//! Integration tests for the `sisho-audit` CLI binary.
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -15,7 +15,7 @@ impl TempDir {
     fn new(prefix: &str) -> Self {
         let id = NEXT_ID.fetch_add(1, Ordering::Relaxed);
         let pid = std::process::id();
-        let path = std::env::temp_dir().join(format!("tomet-audit-test-{prefix}-{pid}-{id}"));
+        let path = std::env::temp_dir().join(format!("sisho-audit-test-{prefix}-{pid}-{id}"));
         fs::create_dir_all(&path).expect("create temp dir");
         Self { path }
     }
@@ -32,14 +32,14 @@ impl Drop for TempDir {
 }
 
 fn bin() -> &'static str {
-    env!("CARGO_BIN_EXE_tomet-audit")
+    env!("CARGO_BIN_EXE_sisho-audit")
 }
 
 fn run_cli(args: &[&str]) -> Output {
     Command::new(bin())
         .args(args)
         .output()
-        .expect("execute tomet-audit")
+        .expect("execute sisho-audit")
 }
 
 fn git(dir: &Path, args: &[&str]) {
@@ -91,7 +91,11 @@ fn clean_initial_repo_no_base_and_with_main_base() {
     // Before any commit, default auto-base has no HEAD -> clean (exit 0).
     let out = run_cli(&["check", p]);
     assert_eq!(out.status.code(), Some(0));
-    assert!(String::from_utf8_lossy(&out.stdout).contains("OK"));
+    assert!(
+        String::from_utf8_lossy(&out.stdout).contains("sisho-audit: OK (no findings)"),
+        "stdout: {}",
+        String::from_utf8_lossy(&out.stdout)
+    );
 
     // Explicit --no-base -> exit 0.
     let out_no_base = run_cli(&["check", p, "--no-base"]);
@@ -131,6 +135,10 @@ fn modified_immutable_vocabulary_fails_exit_1() {
     assert!(stdout.contains("ImmutableModified"), "stdout: {stdout}");
     assert!(
         stdout.contains("vocab/demo@0.1.0.vocabulary.tmt"),
+        "stdout: {stdout}"
+    );
+    assert!(
+        stdout.contains("sisho-audit: 1 finding(s)"),
         "stdout: {stdout}"
     );
 }
@@ -340,11 +348,39 @@ fn invalid_args_and_missing_path_exit_2() {
     assert_eq!(conflict.status.code(), Some(2));
 
     // Non-existent target path -> runtime error exits with 2
-    let missing = run_cli(&["check", "/nonexistent/tomet-audit-does-not-exist"]);
+    let missing = run_cli(&["check", "/nonexistent/sisho-audit-does-not-exist"]);
     assert_eq!(missing.status.code(), Some(2));
 
     // --base on a non-git directory -> runtime error exits with 2
     let plain_dir = TempDir::new("not-git");
     let non_git = run_cli(&["check", plain_dir.path().to_str().unwrap(), "--base", "main"]);
     assert_eq!(non_git.status.code(), Some(2));
+}
+
+#[test]
+fn sisho_extension_info_emits_valid_json_and_exits_0() {
+    let out = run_cli(&["--sisho-extension-info"]);
+    assert_eq!(
+        out.status.code(),
+        Some(0),
+        "stderr: {}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    let info: serde_json::Value = serde_json::from_slice(&out.stdout).expect("valid JSON");
+    assert_eq!(info["schema_version"], 1);
+    assert_eq!(info["word"], "audit");
+    assert_eq!(info["version"], env!("CARGO_PKG_VERSION"));
+    assert_eq!(
+        info["about"],
+        "Audit Tomet repositories and versioned artifacts"
+    );
+    assert_eq!(info["capabilities"]["tui"], false);
+    assert_eq!(info["capabilities"]["interactive"], false);
+    assert_eq!(info["capabilities"]["json"], true);
+}
+
+#[test]
+fn no_args_exits_2() {
+    let out = run_cli(&[]);
+    assert_eq!(out.status.code(), Some(2));
 }

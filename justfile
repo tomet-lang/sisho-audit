@@ -1,4 +1,4 @@
-# tomet-audit development tasks.
+# sisho-audit development tasks.
 
 default:
     @just --list

@@ -1,6 +1,6 @@
 <!-- Generated from tmtroot/agents.tmt. Edit that, then `tomet export .`. -->
 
-# Tomet Audit
+# Sisho Audit
 
 ## Agent Behavior
 
@@ -71,7 +71,7 @@ corresponding doc-comments in the very same commit.
 
 ## What this is
 
-`tomet-audit` audits Tomet repositories and released artifacts against versioning, immutability, and repository policy rules.
+`sisho-audit` audits Tomet repositories and released artifacts against versioning, immutability, and repository policy rules.
 
 Read `CONTRIBUTING.md` for the contribution workflow, commit conventions, and verification steps.
 

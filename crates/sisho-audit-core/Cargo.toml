@@ -1,14 +1,16 @@
 [package]
-name                 = "tomet-audit-core"
+name                 = "sisho-audit-core"
 version.workspace    = true
 edition.workspace    = true
 rust-version.workspace = true
 license.workspace    = true
 
 [dependencies]
-serde             = { workspace = true }
+# --- Tomet ---
 tomet-ast         = { workspace = true }
 tomet-ast-parser  = { workspace = true }
 tomet-declaration = { workspace = true }
 tomet-semantics   = { workspace = true }
 tomet-type        = { workspace = true }
+# --- Crates.io ---
+serde             = { workspace = true }

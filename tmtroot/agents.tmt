@@ -5,7 +5,7 @@
 
 $macro.generated_by(self::path)
 
-=[ Tomet Audit ]
+=[ Sisho Audit ]
 
 ==[ Agent Behavior ]
 
@@ -25,7 +25,7 @@ $include(tmt("tmtroot/dev/convention/code-comment.tmt"))
 
 ==[ What this is ]
 
-`tomet-audit` audits Tomet repositories and released artifacts against versioning, immutability, and repository policy rules.
+`sisho-audit` audits Tomet repositories and released artifacts against versioning, immutability, and repository policy rules.
 
 Read @file(CONTRIBUTING.md) for the contribution workflow, commit conventions, and verification steps.
 

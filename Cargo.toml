@@ -2,7 +2,7 @@
 resolver = "3"
 members = [
   "app",
-  "crates/tomet-audit-core",
+  "crates/sisho-audit-core",
 ]
 default-members = ["app"]
 
@@ -13,7 +13,7 @@ rust-version = "1.85"
 license      = "MIT OR Apache-2.0"
 
 [workspace.dependencies]
-tomet-audit-core = { path = "crates/tomet-audit-core" }
+sisho-audit-core = { path = "crates/sisho-audit-core" }
 #--- Tomet ---
 tomet-ast         = { git = "https://github.com/tomet-lang/tomet.git" }
 tomet-ast-parser  = { git = "https://github.com/tomet-lang/tomet.git" }

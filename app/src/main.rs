@@ -1,4 +1,4 @@
-//! CLI entrypoint for `tomet-audit`.
+//! CLI entrypoint for `sisho-audit`.
 
 mod cli;
 mod loader;
@@ -8,8 +8,8 @@ use std::io;
 use std::process::ExitCode;
 
 use anyhow::Result;
-use clap::Parser;
-use tomet_audit_core::audit_snapshots;
+use clap::{CommandFactory, Parser};
+use sisho_audit_core::audit_snapshots;
 
 use cli::{Cli, Command};
 
@@ -25,7 +25,22 @@ fn main() -> ExitCode {
 
 fn run() -> Result<ExitCode> {
     let cli = Cli::parse();
-    match cli.command {
+    if cli.sisho_extension_info {
+        let mut stdout = io::stdout().lock();
+        output::write_extension_info(&mut stdout)?;
+        return Ok(ExitCode::SUCCESS);
+    }
+
+    let Some(command) = cli.command else {
+        Cli::command()
+            .error(
+                clap::error::ErrorKind::MissingSubcommand,
+                "a subcommand is required",
+            )
+            .exit();
+    };
+
+    match command {
         Command::Check(args) => {
             let (base, candidate) = loader::load_snapshots(&args)?;
             let report = audit_snapshots(base.as_ref(), &candidate);

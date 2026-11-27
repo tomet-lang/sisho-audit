@@ -1,5 +1,5 @@
 {
-  description = "tomet-audit - Policy and convention auditor for Tomet repositories";
+  description = "sisho-audit - Policy and convention auditor for Tomet repositories";
 
   nixConfig = {
     extra-substituters = [ "https://tomet.cachix.org" ];

@@ -256,6 +256,29 @@ dependencies = [
 ]
 
 [[package]]
+name = "sisho-audit"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "clap",
+ "serde",
+ "serde_json",
+ "sisho-audit-core",
+]
+
+[[package]]
+name = "sisho-audit-core"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "tomet-ast",
+ "tomet-ast-parser",
+ "tomet-declaration",
+ "tomet-semantics",
+ "tomet-type",
+]
+
+[[package]]
 name = "strsim"
 version = "0.11.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -313,29 +336,6 @@ dependencies = [
  "tomet-lowering",
  "tomet-position",
  "tomet-span",
-]
-
-[[package]]
-name = "tomet-audit"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "clap",
- "serde",
- "serde_json",
- "tomet-audit-core",
-]
-
-[[package]]
-name = "tomet-audit-core"
-version = "0.1.0"
-dependencies = [
- "serde",
- "tomet-ast",
- "tomet-ast-parser",
- "tomet-declaration",
- "tomet-semantics",
- "tomet-type",
 ]
 
 [[package]]

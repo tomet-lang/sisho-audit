@@ -1,13 +1,14 @@
 [package]
-name                   = "tomet-audit"
+name                   = "sisho-audit"
 version.workspace      = true
 edition.workspace      = true
 rust-version.workspace = true
 license.workspace      = true
 
 [dependencies]
+sisho-audit-core = { workspace = true }
+# --- Crates.io ---
 anyhow           = { workspace = true }
 clap             = { workspace = true }
 serde            = { workspace = true }
 serde_json       = { workspace = true }
-tomet-audit-core = { workspace = true }

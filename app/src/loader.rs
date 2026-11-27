@@ -1,4 +1,4 @@
-//! Filesystem and git snapshot loaders for `tomet-audit`.
+//! Filesystem and git snapshot loaders for `sisho-audit`.
 
 use std::ffi::OsStr;
 use std::fs;
@@ -7,7 +7,7 @@ use std::path::Path;
 use std::process::{Command, Stdio};
 
 use anyhow::{Context, Result, bail};
-use tomet_audit_core::TreeSnapshot;
+use sisho_audit_core::TreeSnapshot;
 
 use crate::cli::CheckArgs;
 
