@@ -16,12 +16,28 @@ flake-parts.lib.mkFlake { inherit inputs; } {
     { pkgs, ... }:
     let
       system = pkgs.stdenv.hostPlatform.system;
+      craneLib = inputs.crane.mkLib pkgs;
       tometPkgs = inputs.tomet.packages.${system};
       twritPkgs = inputs.twrit.packages.${system};
       catastoPkgs = inputs.catasto.packages.${system};
       sishoPkgs = inputs.sisho.packages.${system};
     in
     {
+      packages = rec {
+        default = sisho-audit;
+        sisho-audit = pkgs.callPackage ./pkgs/sisho-audit.nix {
+          inherit craneLib;
+          inherit (pkgs) git;
+        };
+
+        ci = pkgs.linkFarm "ci" [
+          {
+            name = "sisho-audit";
+            path = sisho-audit;
+          }
+        ];
+      };
+
       devShells.default = pkgs.callPackage ./dev.nix {
         inherit inputs;
         fenix = inputs.fenix.packages.${system};

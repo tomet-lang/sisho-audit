@@ -37,5 +37,6 @@ just build
 just test
 just clippy
 just docs-check
+nix build
 ```
 

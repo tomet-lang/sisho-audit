@@ -45,4 +45,5 @@ Exit codes:
 `` just test
 `` just clippy
 `` just docs-check
+`` nix build
 ```

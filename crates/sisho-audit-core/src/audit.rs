@@ -260,16 +260,20 @@ fn validate_vocabulary_doc<B>(
     }
 
     let vocab = Vocabulary::from_file(doc)?;
-    for (table, name) in vocab.shadowed_builtins() {
-        has_vocab_errors = true;
-        findings.push(Finding {
-            kind: FindingKind::InvalidVocabulary,
-            path: artifact.path.to_string(),
-            message: format!(
-                "{} `{name}` shadows a built-in or reserved name",
-                table.name()
-            ),
-        });
+    // `std` defines the built-in elements and attributes themselves, so shadowing
+    // diagnostics against built-in names are expected for `std`.
+    if hdr_ns != "std" {
+        for (table, name) in vocab.shadowed_builtins() {
+            has_vocab_errors = true;
+            findings.push(Finding {
+                kind: FindingKind::InvalidVocabulary,
+                path: artifact.path.to_string(),
+                message: format!(
+                    "{} `{name}` shadows a built-in or reserved name",
+                    table.name()
+                ),
+            });
+        }
     }
 
     if has_vocab_errors {
@@ -299,27 +303,30 @@ fn check_blueprint_header<B>(
         return;
     };
 
-    let Some(hdr_ver) = tomet_declaration::document_version(doc).and_then(|s| Version::parse(&s))
-    else {
-        findings.push(Finding {
-            kind: FindingKind::MissingHeader,
-            path: artifact.path.to_string(),
-            message: "blueprint file is missing `::version(<version>)` header".to_string(),
-        });
-        return;
-    };
-
-    if hdr_target != artifact.name || hdr_ver != *path_ver {
+    if hdr_target != artifact.name {
         findings.push(Finding {
             kind: FindingKind::HeaderMismatch,
             path: artifact.path.to_string(),
             message: format!(
-                "filename `{}` (`{}@{}`) does not match header `::blueprint({})` / `::version({})`",
+                "filename `{}` (`{}`) does not match header `::blueprint({})`",
+                artifact.path, artifact.name, hdr_target
+            ),
+        });
+        return;
+    }
+
+    if let Some(raw_ver) = tomet_declaration::document_version(doc)
+        && Version::parse(&raw_ver).as_ref() != Some(path_ver)
+    {
+        findings.push(Finding {
+            kind: FindingKind::HeaderMismatch,
+            path: artifact.path.to_string(),
+            message: format!(
+                "filename `{}` (`{}@{}`) does not match header `::version({})`",
                 artifact.path,
                 artifact.name,
                 path_ver.raw(),
-                hdr_target,
-                hdr_ver.raw()
+                raw_ver
             ),
         });
     }
@@ -525,6 +532,15 @@ mod tests {
     }
 
     #[test]
+    fn std_vocabulary_defining_builtin_callout_passes() {
+        let std_src = vocab_src("std", "0.1.0", "::element(callout: (about: \"Callout block\"))\n");
+        let cand = snap_with(&[("vocab/std@0.1.0.vocabulary.tmt", std_src)]);
+
+        let report = audit_snapshots(None, &cand);
+        assert!(report.is_clean(), "{:?}", report.findings);
+    }
+
+    #[test]
     fn blueprint_ctmt_and_tmt_header_consistency() {
         let valid_ctmt = b"::kind(blueprint)\n::blueprint(catasto)\n::version(0.1.0)\n\nname: <$string>\n".to_vec();
         let bad_ver_tmt = b"::kind(blueprint)\n::blueprint(note)\n::version(0.2.0)\n\n=[ Body ]\n".to_vec();
@@ -537,6 +553,19 @@ mod tests {
         assert_eq!(report.findings.len(), 1);
         assert_eq!(report.findings[0].kind, FindingKind::HeaderMismatch);
         assert_eq!(report.findings[0].path, "bp/note@0.1.0.blueprint.tmt");
+    }
+
+    #[test]
+    fn blueprint_without_version_header_passes() {
+        let ctmt_no_ver = b"::kind(blueprint)\n::blueprint(catasto)\n\nname: <$string>\n".to_vec();
+        let tmt_no_ver = b"::kind(blueprint)\n::blueprint(note)\n\n=[ Body ]\n".to_vec();
+        let cand = snap_with(&[
+            ("bp/catasto@0.1.0.blueprint.ctmt", ctmt_no_ver),
+            ("bp/note@0.1.0.blueprint.tmt", tmt_no_ver),
+        ]);
+
+        let report = audit_snapshots(None, &cand);
+        assert!(report.is_clean(), "{:?}", report.findings);
     }
 
     #[test]
