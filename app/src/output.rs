@@ -6,47 +6,11 @@ use anyhow::Result;
 use serde::Serialize;
 use sisho_audit_core::{AuditReport, Finding};
 
-/// JSON payload emitted when `--sisho-extension-info` is passed.
-#[derive(Serialize)]
-struct SishoExtensionInfo {
-    schema_version: u32,
-    word: &'static str,
-    version: &'static str,
-    about: &'static str,
-    capabilities: SishoExtensionCapabilities,
-}
-
-/// Capability flags reported in `--sisho-extension-info`.
-#[derive(Serialize)]
-struct SishoExtensionCapabilities {
-    tui: bool,
-    interactive: bool,
-    json: bool,
-}
-
 /// JSON output envelope emitted when `--json` is passed.
 #[derive(Serialize)]
 struct JsonReport<'a> {
     clean: bool,
     findings: &'a [Finding],
-}
-
-/// Writes the Sisho extension metadata JSON object to `writer`.
-pub fn write_extension_info<W: Write>(writer: &mut W) -> Result<()> {
-    let info = SishoExtensionInfo {
-        schema_version: 1,
-        word: "audit",
-        version: env!("CARGO_PKG_VERSION"),
-        about: "Audit Tomet repositories and versioned artifacts",
-        capabilities: SishoExtensionCapabilities {
-            tui: false,
-            interactive: false,
-            json: true,
-        },
-    };
-    serde_json::to_writer_pretty(&mut *writer, &info)?;
-    writeln!(writer)?;
-    Ok(())
 }
 
 /// Writes `report` to `writer` in either JSON or human-readable form.

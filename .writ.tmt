@@ -14,7 +14,8 @@ does not relax the rule to fit the change it wanted to make.
   guard: (twrit: layers)
 
   layers: (
-    1: ("app")
+    2: ("app")
+    1: ("crates/sisho-audit-board-pane")
     0: ("crates/sisho-audit-core")
   )
 }

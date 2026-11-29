@@ -10,8 +10,9 @@ use std::process::ExitCode;
 use anyhow::Result;
 use clap::{CommandFactory, Parser};
 use sisho_audit_core::audit_snapshots;
+use sisho_sdk::{Capabilities, ExtensionInfo};
 
-use cli::{Cli, Command};
+use cli::{CheckArgs, Cli, Command};
 
 fn main() -> ExitCode {
     match run() {
@@ -26,8 +27,32 @@ fn main() -> ExitCode {
 fn run() -> Result<ExitCode> {
     let cli = Cli::parse();
     if cli.sisho_extension_info {
-        let mut stdout = io::stdout().lock();
-        output::write_extension_info(&mut stdout)?;
+        let mut capabilities = Capabilities::new();
+        capabilities
+            .extra
+            .insert("board_pane".to_string(), serde_json::Value::Bool(true));
+        let info = ExtensionInfo::new(
+            "audit",
+            env!("CARGO_PKG_VERSION"),
+            "Audit Tomet repositories and versioned artifacts",
+        )
+        .with_capabilities(capabilities);
+        info.print()?;
+        return Ok(ExitCode::SUCCESS);
+    }
+
+    if let Some(path) = cli.sisho_board_pane {
+        let args = CheckArgs {
+            path,
+            base: None,
+            base_dir: None,
+            no_base: false,
+            json: false,
+        };
+        let (base, candidate) = loader::load_snapshots(&args)?;
+        let report = audit_snapshots(base.as_ref(), &candidate);
+        let pane = sisho_audit_board_pane::build_board_pane(&report);
+        pane.print()?;
         return Ok(ExitCode::SUCCESS);
     }
 

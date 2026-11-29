@@ -1,0 +1,10 @@
+[package]
+name                   = "sisho-audit-board-pane"
+version.workspace      = true
+edition.workspace      = true
+rust-version.workspace = true
+license.workspace      = true
+
+[dependencies]
+sisho-audit-core = { workspace = true }
+sisho-board-sdk  = { workspace = true }

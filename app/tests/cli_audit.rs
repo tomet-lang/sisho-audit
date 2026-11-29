@@ -374,9 +374,94 @@ fn sisho_extension_info_emits_valid_json_and_exits_0() {
         info["about"],
         "Audit Tomet repositories and versioned artifacts"
     );
-    assert_eq!(info["capabilities"]["tui"], false);
-    assert_eq!(info["capabilities"]["interactive"], false);
-    assert_eq!(info["capabilities"]["json"], true);
+    assert_eq!(info["capabilities"]["board_pane"], true);
+}
+
+#[test]
+fn sisho_board_pane_clean_repo_emits_passing_pane_and_exits_0() {
+    let dir = TempDir::new("board-pane-clean");
+    write_file(
+        dir.path(),
+        "vocab/demo@0.1.0.vocabulary.tmt",
+        &vocab("demo", "0.1.0", "::element(note: (about: \"A note\"))\n"),
+    );
+
+    let out = run_cli(&["--sisho-board-pane", dir.path().to_str().unwrap()]);
+    assert_eq!(
+        out.status.code(),
+        Some(0),
+        "stderr: {}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+
+    let pane: serde_json::Value = serde_json::from_slice(&out.stdout).expect("valid JSON");
+    assert_eq!(pane["schema_version"], 1);
+    assert_eq!(pane["title"], "Schema & Version Audit");
+    assert_eq!(pane["gauge"]["percent"], 100);
+    let items = pane["items"].as_array().unwrap();
+    assert_eq!(items.len(), 1);
+    assert_eq!(items[0]["label"], "Audit");
+    assert_eq!(items[0]["value"], "0 findings");
+    assert_eq!(items[0]["status"], "pass");
+}
+
+#[test]
+fn sisho_board_pane_with_findings_still_exits_0_and_reports_failures() {
+    let dir = TempDir::new("board-pane-dirty");
+    write_file(
+        dir.path(),
+        "vocab/bad@0.1.0.vocabulary.tmt",
+        &vocab("bad", "0.2.0", "::element(note: (about: \"A note\"))\n"),
+    );
+
+    let out = run_cli(&["--sisho-board-pane", dir.path().to_str().unwrap()]);
+    assert_eq!(
+        out.status.code(),
+        Some(0),
+        "stderr: {}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+
+    let pane: serde_json::Value = serde_json::from_slice(&out.stdout).expect("valid JSON");
+    assert_eq!(pane["title"], "Schema & Version Audit");
+    assert_eq!(pane["gauge"]["percent"], 80);
+    let items = pane["items"].as_array().unwrap();
+    assert_eq!(items.len(), 1);
+    assert_eq!(items[0]["label"], "HeaderMismatch");
+    assert_eq!(items[0]["value"], "vocab/bad@0.1.0.vocabulary.tmt");
+    assert_eq!(items[0]["status"], "fail");
+    assert!(
+        items[0]["detail"]
+            .as_str()
+            .unwrap()
+            .contains("HeaderMismatch")
+    );
+}
+
+#[test]
+fn sisho_board_pane_defaults_to_current_directory() {
+    let dir = TempDir::new("board-pane-default-cwd");
+    write_file(
+        dir.path(),
+        "vocab/demo@0.1.0.vocabulary.tmt",
+        &vocab("demo", "0.1.0", "::element(note: (about: \"A note\"))\n"),
+    );
+
+    let out = Command::new(bin())
+        .arg("--sisho-board-pane")
+        .current_dir(dir.path())
+        .output()
+        .expect("execute sisho-audit");
+    assert_eq!(
+        out.status.code(),
+        Some(0),
+        "stderr: {}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+
+    let pane: serde_json::Value = serde_json::from_slice(&out.stdout).expect("valid JSON");
+    assert_eq!(pane["title"], "Schema & Version Audit");
+    assert_eq!(pane["items"][0]["status"], "pass");
 }
 
 #[test]

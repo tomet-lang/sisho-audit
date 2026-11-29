@@ -59,6 +59,12 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "2cb931c189b85683d69a5cfad41d4d418671e1ac413dd209f3f2fc31e3cfd902"
 
 [[package]]
+name = "cfg-if"
+version = "1.0.5"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "4e7648175b45a9a48536d676f68d918270699102aa8dab5496df06904c914600"
+
+[[package]]
 name = "clap"
 version = "4.6.10"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -123,6 +129,17 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "77ce24cb58228fbb8aa041425bb1050850ac19177686ea6e0f41a70416f56fdb"
 
 [[package]]
+name = "getrandom"
+version = "0.4.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "300e883d756b2e4ec94e02791f39b04b522276138852cfc41d9fb7e904106099"
+dependencies = [
+ "cfg-if",
+ "libc",
+ "r-efi",
+]
+
+[[package]]
 name = "hashbrown"
 version = "0.14.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -163,6 +180,30 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3bd1574e617a9a6c1f8f8181bd7e841e1f20e4277607ef28945765188d6284d4"
 
 [[package]]
+name = "jobserver"
+version = "0.1.35"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "1c00acbd29eabad4a2392fa0e921c874934dbbf4194312ad20f04a0ed67a3cb3"
+dependencies = [
+ "getrandom",
+ "libc",
+]
+
+[[package]]
+name = "jobserver-gate"
+version = "0.1.0"
+source = "git+https://github.com/tomet-lang/jobserver-gate.git#d41e76767dc948cf89df3a1440968f8dd91c4ff8"
+dependencies = [
+ "jobserver",
+]
+
+[[package]]
+name = "libc"
+version = "0.2.191"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "65cd87c9a6d60536580b316ad985726104730a5151c99845f2490428ef91240a"
+
+[[package]]
 name = "memchr"
 version = "2.8.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -191,6 +232,12 @@ checksum = "1fbf4db142a473a8d80c26bbf18454ed458bf8d26c8219c331daecfdbd079001"
 dependencies = [
  "proc-macro2",
 ]
+
+[[package]]
+name = "r-efi"
+version = "6.0.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "f8dcc9c7d52a811697d2151c701e0d08956f92b0e24136cf4cf27b57a6a0d9bf"
 
 [[package]]
 name = "rowan"
@@ -263,7 +310,18 @@ dependencies = [
  "clap",
  "serde",
  "serde_json",
+ "sisho-audit-board-pane",
  "sisho-audit-core",
+ "sisho-board-sdk",
+ "sisho-sdk",
+]
+
+[[package]]
+name = "sisho-audit-board-pane"
+version = "0.1.0"
+dependencies = [
+ "sisho-audit-core",
+ "sisho-board-sdk",
 ]
 
 [[package]]
@@ -276,6 +334,25 @@ dependencies = [
  "tomet-declaration",
  "tomet-semantics",
  "tomet-type",
+]
+
+[[package]]
+name = "sisho-board-sdk"
+version = "0.1.0"
+source = "git+https://github.com/tomet-lang/sisho-board.git#4f034ca5ba5f6edf24fd4236812fa96961c33e03"
+dependencies = [
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "sisho-sdk"
+version = "0.1.0"
+source = "git+https://github.com/tomet-lang/sisho.git#289e5f6ddc672f4a54afddd0e45cc3a54388c098"
+dependencies = [
+ "jobserver-gate",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]

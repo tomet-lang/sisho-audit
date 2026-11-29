@@ -16,6 +16,16 @@ pub struct Cli {
     #[arg(long = "sisho-extension-info", hide = true)]
     pub sisho_extension_info: bool,
 
+    /// Emit Sisho Board pane data as JSON and exit.
+    #[arg(
+        long = "sisho-board-pane",
+        value_name = "PATH",
+        num_args = 0..=1,
+        default_missing_value = ".",
+        hide = true
+    )]
+    pub sisho_board_pane: Option<PathBuf>,
+
     /// Subcommand to execute.
     #[command(subcommand)]
     pub command: Option<Command>,
