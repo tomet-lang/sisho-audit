@@ -1,4 +1,4 @@
-<!-- Generated from tmtroot/readme.tmt. Edit that, then `tomet export .`. -->
+<!-- Generated from tmtroot/readme.tmt. Edit that, then `tomet-convert .`. -->
 
 # Sisho Audit
 
@@ -26,9 +26,9 @@ sisho audit check [path]              # equivalent invocation via sisho
 
 Exit codes:
 
-- **`0`**: clean (no findings), or `--sisho-extension-info` succeeded.
-- **`1`**: audit findings detected.
-- **`2`**: usage, I/O, or git execution error.
+- **\`0\`**: clean (no findings), or `--sisho-extension-info` succeeded.
+- **\`1\`**: audit findings detected.
+- **\`2\`**: usage, I/O, or git execution error.
 
 ## Building and Testing
 
