@@ -1,16 +1,16 @@
 [package]
-name                 = "sisho-audit-core"
-version.workspace    = true
-edition.workspace    = true
+name                   = "sisho-audit-core"
+version.workspace      = true
+edition.workspace      = true
 rust-version.workspace = true
-license.workspace    = true
+license.workspace      = true
 
 [dependencies]
 # --- Tomet ---
-tomet-ast         = { workspace = true }
-tomet-ast-parser  = { workspace = true }
-tomet-attribute   = { workspace = true }
-tomet-semantics   = { workspace = true }
-tomet-type        = { workspace = true }
+tomet-ast        = { workspace = true }
+tomet-ast-parser = { workspace = true }
+tomet-attribute  = { workspace = true }
+tomet-semantics  = { workspace = true }
+tomet-type       = { workspace = true }
 # --- Crates.io ---
-serde             = { workspace = true }
+serde = { workspace = true }

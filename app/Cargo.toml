@@ -7,11 +7,11 @@ license.workspace      = true
 
 [dependencies]
 sisho-audit-board-pane = { workspace = true }
-sisho-audit-core  = { workspace = true }
-sisho-board-sdk   = { workspace = true }
-sisho-sdk         = { workspace = true }
+sisho-audit-core       = { workspace = true }
+sisho-board-sdk        = { workspace = true }
+sisho-sdk              = { workspace = true }
 # --- Crates.io ---
-anyhow            = { workspace = true }
-clap              = { workspace = true }
-serde             = { workspace = true }
-serde_json        = { workspace = true }
+anyhow     = { workspace = true }
+clap       = { workspace = true }
+serde      = { workspace = true }
+serde_json = { workspace = true }

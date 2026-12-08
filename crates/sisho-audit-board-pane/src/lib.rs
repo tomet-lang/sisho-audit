@@ -123,7 +123,9 @@ mod tests {
                 Finding {
                     kind: FindingKind::ImmutableModified,
                     path: "vocab/demo@0.1.0.vocabulary.tmt".to_string(),
-                    message: "released versioned artifact `vocab/demo@0.1.0.vocabulary.tmt` was modified".to_string(),
+                    message:
+                        "released versioned artifact `vocab/demo@0.1.0.vocabulary.tmt` was modified"
+                            .to_string(),
                 },
                 Finding {
                     kind: FindingKind::VersionBumpTooSmall,

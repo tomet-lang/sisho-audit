@@ -141,8 +141,8 @@ fn load_git_commit_snapshot(repo_path: &Path, commit: &str) -> Result<TreeSnapsh
         if record.is_empty() {
             continue;
         }
-        let record_str = std::str::from_utf8(record)
-            .context("git ls-tree emitted a non-UTF-8 path")?;
+        let record_str =
+            std::str::from_utf8(record).context("git ls-tree emitted a non-UTF-8 path")?;
         let Some((meta, rel_path)) = record_str.split_once('\t') else {
             bail!("unexpected git ls-tree record format: `{record_str}`");
         };
@@ -261,15 +261,14 @@ fn load_git_worktree_snapshot(repo_path: &Path) -> Result<TreeSnapshot> {
         if raw_path.is_empty() {
             continue;
         }
-        let rel_path = std::str::from_utf8(raw_path)
-            .context("git ls-files emitted a non-UTF-8 path")?;
+        let rel_path =
+            std::str::from_utf8(raw_path).context("git ls-files emitted a non-UTF-8 path")?;
         let full_path = repo_path.join(rel_path);
         let meta = match fs::symlink_metadata(&full_path) {
             Ok(m) => m,
             Err(e) if e.kind() == ErrorKind::NotFound => continue,
             Err(e) => {
-                return Err(e)
-                    .with_context(|| format!("failed to stat `{}`", full_path.display()));
+                return Err(e).with_context(|| format!("failed to stat `{}`", full_path.display()));
             }
         };
         if meta.file_type().is_symlink() || !meta.is_file() {
@@ -290,11 +289,12 @@ fn load_directory_snapshot(root: &Path) -> Result<TreeSnapshot> {
 }
 
 fn walk_dir(dir: &Path, rel_prefix: &str, snapshot: &mut TreeSnapshot) -> Result<()> {
-    let entries =
-        fs::read_dir(dir).with_context(|| format!("failed to read directory `{}`", dir.display()))?;
+    let entries = fs::read_dir(dir)
+        .with_context(|| format!("failed to read directory `{}`", dir.display()))?;
 
     for entry in entries {
-        let entry = entry.with_context(|| format!("failed to read entry in `{}`", dir.display()))?;
+        let entry =
+            entry.with_context(|| format!("failed to read entry in `{}`", dir.display()))?;
         let file_type = entry.file_type()?;
         if file_type.is_symlink() {
             continue;

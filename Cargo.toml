@@ -1,10 +1,6 @@
 [workspace]
-resolver = "3"
-members = [
-  "app",
-  "crates/sisho-audit-board-pane",
-  "crates/sisho-audit-core",
-]
+resolver        = "3"
+members         = ["app", "crates/sisho-audit-board-pane", "crates/sisho-audit-core"]
 default-members = ["app"]
 
 [workspace.package]
@@ -15,16 +11,16 @@ license      = "MIT OR Apache-2.0"
 
 [workspace.dependencies]
 sisho-audit-board-pane = { path = "crates/sisho-audit-board-pane" }
-sisho-audit-core  = { path = "crates/sisho-audit-core" }
+sisho-audit-core       = { path = "crates/sisho-audit-core" }
 #--- Sisho ---
-sisho-board-sdk   = { git = "https://github.com/tomet-lang/sisho-board.git", tag = "v0.1.1" }
-sisho-sdk         = { git = "https://github.com/tomet-lang/sisho.git" }
+sisho-board-sdk = { git = "https://github.com/tomet-lang/sisho-board.git", tag = "v0.1.1" }
+sisho-sdk       = { git = "https://github.com/tomet-lang/sisho.git" }
 #--- Tomet ---
-tomet-ast         = { git = "https://github.com/tomet-lang/tomet.git", tag = "v0.6.0" }
-tomet-ast-parser  = { git = "https://github.com/tomet-lang/tomet.git", tag = "v0.6.0" }
-tomet-attribute   = { git = "https://github.com/tomet-lang/tomet.git", tag = "v0.6.0" }
-tomet-semantics   = { git = "https://github.com/tomet-lang/tomet.git", tag = "v0.6.0" }
-tomet-type        = { git = "https://github.com/tomet-lang/tomet.git", tag = "v0.6.0" }
+tomet-ast        = { git = "https://github.com/tomet-lang/tomet.git", tag = "v0.6.0" }
+tomet-ast-parser = { git = "https://github.com/tomet-lang/tomet.git", tag = "v0.6.0" }
+tomet-attribute  = { git = "https://github.com/tomet-lang/tomet.git", tag = "v0.6.0" }
+tomet-semantics  = { git = "https://github.com/tomet-lang/tomet.git", tag = "v0.6.0" }
+tomet-type       = { git = "https://github.com/tomet-lang/tomet.git", tag = "v0.6.0" }
 #--- Crates.io ---
 anyhow     = "1"
 clap       = { version = "4.6", features = ["derive"] }

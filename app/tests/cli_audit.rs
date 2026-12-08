@@ -353,7 +353,12 @@ fn invalid_args_and_missing_path_exit_2() {
 
     // --base on a non-git directory -> runtime error exits with 2
     let plain_dir = TempDir::new("not-git");
-    let non_git = run_cli(&["check", plain_dir.path().to_str().unwrap(), "--base", "main"]);
+    let non_git = run_cli(&[
+        "check",
+        plain_dir.path().to_str().unwrap(),
+        "--base",
+        "main",
+    ]);
     assert_eq!(non_git.status.code(), Some(2));
 }
 
