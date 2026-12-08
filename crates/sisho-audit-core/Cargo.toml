@@ -9,7 +9,7 @@ license.workspace    = true
 # --- Tomet ---
 tomet-ast         = { workspace = true }
 tomet-ast-parser  = { workspace = true }
-tomet-declaration = { workspace = true }
+tomet-attribute   = { workspace = true }
 tomet-semantics   = { workspace = true }
 tomet-type        = { workspace = true }
 # --- Crates.io ---

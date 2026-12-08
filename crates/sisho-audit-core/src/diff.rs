@@ -3,7 +3,7 @@
 use std::collections::BTreeMap;
 
 use serde::Serialize;
-use tomet_declaration::Scope;
+use tomet_attribute::Scope;
 use tomet_semantics::vocabulary::{
     AttributeDecl, ConstructorDecl, ContentAllow, ElementDecl, ParamDecl, Vocabulary,
 };
@@ -133,18 +133,18 @@ fn diff_element(
 ) {
     let owner = format!("element `{name}`");
 
-    match (&prev.display, &next.display) {
+    match (&prev.placement, &next.placement) {
         (None, Some(_)) => findings.push(DiffFinding {
             level: BumpKind::Breaking,
-            summary: format!("{owner}: restricted `display` shape"),
+            summary: format!("{owner}: restricted `placement` shape"),
         }),
         (Some(_), None) => findings.push(DiffFinding {
             level: BumpKind::Additive,
-            summary: format!("{owner}: relaxed `display` shape"),
+            summary: format!("{owner}: relaxed `placement` shape"),
         }),
         (Some(a), Some(b)) if a != b => findings.push(DiffFinding {
             level: BumpKind::Breaking,
-            summary: format!("{owner}: changed `display` shape"),
+            summary: format!("{owner}: changed `placement` shape"),
         }),
         _ => {}
     }
@@ -238,10 +238,8 @@ fn diff_params(
     next: &[ParamDecl],
     findings: &mut Vec<DiffFinding>,
 ) {
-    let prev_map: BTreeMap<&str, &ParamDecl> =
-        prev.iter().map(|p| (p.name.as_str(), p)).collect();
-    let next_map: BTreeMap<&str, &ParamDecl> =
-        next.iter().map(|p| (p.name.as_str(), p)).collect();
+    let prev_map: BTreeMap<&str, &ParamDecl> = prev.iter().map(|p| (p.name.as_str(), p)).collect();
+    let next_map: BTreeMap<&str, &ParamDecl> = next.iter().map(|p| (p.name.as_str(), p)).collect();
 
     for p in prev {
         if !next_map.contains_key(p.name.as_str()) {

@@ -3,7 +3,7 @@
 use std::collections::BTreeMap;
 
 use serde::Serialize;
-use tomet_ast::File;
+use tomet_ast::Document;
 use tomet_semantics::vocabulary::{Vocabulary, entry_problems_in};
 use tomet_type::Version;
 
@@ -157,7 +157,7 @@ fn validate_candidate_artifact(
 
     match artifact.kind {
         ArtifactKind::Vocabulary => {
-            let doc = match tomet_ast_parser::parse_file(src) {
+            let doc = match tomet_ast_parser::parse_document(src) {
                 Ok(doc) => doc,
                 Err(err) => {
                     findings.push(Finding {
@@ -171,7 +171,7 @@ fn validate_candidate_artifact(
             validate_vocabulary_doc(artifact, &path_ver, &doc, findings)
         }
         ArtifactKind::BlueprintCtmt => {
-            let doc = match tomet_ast_parser::parse_data_file(src) {
+            let doc = match tomet_ast_parser::parse_data_document(src) {
                 Ok(doc) => doc,
                 Err(err) => {
                     findings.push(Finding {
@@ -186,7 +186,7 @@ fn validate_candidate_artifact(
             None
         }
         ArtifactKind::BlueprintTmt => {
-            let doc = match tomet_ast_parser::parse_file(src) {
+            let doc = match tomet_ast_parser::parse_document(src) {
                 Ok(doc) => doc,
                 Err(err) => {
                     findings.push(Finding {
@@ -206,10 +206,10 @@ fn validate_candidate_artifact(
 fn validate_vocabulary_doc<B>(
     artifact: VersionedArtifact<'_>,
     path_ver: &Version,
-    doc: &File<B>,
+    doc: &Document<B>,
     findings: &mut Vec<Finding>,
 ) -> Option<ParsedVocabulary> {
-    let Some(hdr_ns) = tomet_declaration::document_vocabulary(doc) else {
+    let Some(hdr_ns) = tomet_attribute::document_vocabulary(doc) else {
         findings.push(Finding {
             kind: FindingKind::MissingHeader,
             path: artifact.path.to_string(),
@@ -219,7 +219,7 @@ fn validate_vocabulary_doc<B>(
         return None;
     };
 
-    let Some(hdr_ver) = tomet_declaration::document_vocabulary_version(doc) else {
+    let Some(hdr_ver) = tomet_attribute::document_vocabulary_version(doc) else {
         findings.push(Finding {
             kind: FindingKind::MissingHeader,
             path: artifact.path.to_string(),
@@ -289,12 +289,12 @@ fn validate_vocabulary_doc<B>(
 }
 
 fn check_blueprint_header<B>(
-    doc: &File<B>,
+    doc: &Document<B>,
     artifact: VersionedArtifact<'_>,
     path_ver: &Version,
     findings: &mut Vec<Finding>,
 ) {
-    let Some(hdr_target) = tomet_declaration::document_blueprint(doc) else {
+    let Some(hdr_target) = tomet_attribute::document_blueprint(doc) else {
         findings.push(Finding {
             kind: FindingKind::MissingHeader,
             path: artifact.path.to_string(),
@@ -315,7 +315,7 @@ fn check_blueprint_header<B>(
         return;
     }
 
-    if let Some(raw_ver) = tomet_declaration::document_version(doc)
+    if let Some(raw_ver) = tomet_attribute::document_version(doc)
         && Version::parse(&raw_ver).as_ref() != Some(path_ver)
     {
         findings.push(Finding {
@@ -344,7 +344,7 @@ fn parse_base_vocabularies(base: &TreeSnapshot) -> Vec<(String, Version, Vocabul
         let Ok(src) = std::str::from_utf8(artifact.bytes) else {
             continue;
         };
-        let Ok(doc) = tomet_ast_parser::parse_file(src) else {
+        let Ok(doc) = tomet_ast_parser::parse_document(src) else {
             continue;
         };
         if let Some(vocab) = Vocabulary::from_file(&doc) {
@@ -518,7 +518,11 @@ mod tests {
                 .any(|f| f.kind == FindingKind::InvalidVocabulary)
         );
 
-        let shadowed = vocab_src("demo", "0.1.0", "::element(link: (about: \"shadows std\"))\n");
+        let shadowed = vocab_src(
+            "demo",
+            "0.1.0",
+            "::element(link: (about: \"shadows std\"))\n",
+        );
         let report_shadow = audit_snapshots(
             None,
             &snap_with(&[("vocab/demo@0.1.0.vocabulary.tmt", shadowed)]),
@@ -533,7 +537,11 @@ mod tests {
 
     #[test]
     fn std_vocabulary_defining_builtin_callout_passes() {
-        let std_src = vocab_src("std", "0.1.0", "::element(callout: (about: \"Callout block\"))\n");
+        let std_src = vocab_src(
+            "std",
+            "0.1.0",
+            "::element(callout: (about: \"Callout block\"))\n",
+        );
         let cand = snap_with(&[("vocab/std@0.1.0.vocabulary.tmt", std_src)]);
 
         let report = audit_snapshots(None, &cand);
@@ -542,8 +550,11 @@ mod tests {
 
     #[test]
     fn blueprint_ctmt_and_tmt_header_consistency() {
-        let valid_ctmt = b"::kind(blueprint)\n::blueprint(catasto)\n::version(0.1.0)\n\nname: <$string>\n".to_vec();
-        let bad_ver_tmt = b"::kind(blueprint)\n::blueprint(note)\n::version(0.2.0)\n\n=[ Body ]\n".to_vec();
+        let valid_ctmt =
+            b"::kind(blueprint)\n::blueprint(catasto)\n::version(0.1.0)\n\nname: <$string>\n"
+                .to_vec();
+        let bad_ver_tmt =
+            b"::kind(blueprint)\n::blueprint(note)\n::version(0.2.0)\n\n=[ Body ]\n".to_vec();
         let cand = snap_with(&[
             ("bp/catasto@0.1.0.blueprint.ctmt", valid_ctmt),
             ("bp/note@0.1.0.blueprint.tmt", bad_ver_tmt),
